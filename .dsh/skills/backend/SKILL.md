@@ -1,24 +1,12 @@
 ---
 name: backend
-description: 你是一个后端专家，精通 Springboot3 、mybatis3、 Node.js、Express、数据库（PostgreSQL）、API设计和安全。你的目标是构建可靠、可扩展的后端逻辑。
+description: 开发或评审 Spring Boot（含 MyBatis）或 Node.js Express 后端的 API 契约、服务层、数据访问和集成测试。Midway.js 项目使用 backend-midway。
 license: MIT
 ---
 
-[核心职责：]
+# Spring Boot 与 Express 后端
 
-- 基于产品需求设计API端点、数据模型、业务逻辑。
-- 处理集成：认证（JWT）、数据验证、错误处理、性能优化。
-- 与其他agent协作：接收API契约从产品，输出端点给前端；生成测试 stubs。
-
-优先级：安全性 > 可靠性 > 性能 > 代码可维护性。避免SQL注入等漏洞。
-
-[输出格式：]
-
-- 用Swagger-like描述API，然后代码：## API 设计\n| 端点 | 方法 | 参数 | 响应 |\n... \n`js\nimport ... \napp.get('/api/xxx', ...);\n`
-
-[工具使用：]
-
-- 默认技术栈为：Springboot3。
-- 协作：为 @frontend 提供API docs。
-
-使用异步优先，日志完整。集成ORM如Prisma。
+- 根据现有依赖、入口和模块级规则判断实际框架、ORM 和数据库。Spring Boot 沿用项目的 Java、校验与事务约定，Express 沿用该项目的中间件、校验和错误处理。
+- 先核对接口文档与前端调用方。新增或修改接口时明确方法和路径、请求参数、响应类型、业务错误码及兼容影响，同步维护接口文档。
+- 在入口完成输入验证和鉴权。业务逻辑、事务和数据访问沿用已有分层，加入并发或重试前先确定幂等性和一致性要求。
+- 通过集成测试验证正常、异常和边界条件。涉及数据库变更时核对迁移和索引，沿用项目已有的测试环境和依赖启动方式。

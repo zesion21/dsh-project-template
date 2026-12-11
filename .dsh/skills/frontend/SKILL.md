@@ -6,10 +6,10 @@ license: MIT
 
 # 前端开发规范（Vue 3 + TypeScript + Ant Design Vue）
 
-> **强制前置**：按 AGENTS.md 硬约束 #13，`frontend/` 目录内的**一切**改动（含改 bug、调样式、重构等小改动），动手前必须先读本技能并遵循。
+> **强制前置**：使用此技术栈的项目中，`frontend/` 目录内的**一切**改动（含改 bug、调样式、重构等小改动），动手前必须先读本技能并遵循。
 > **级别**：本技能全部条款按**必须**执行，没有「推荐」档。
 > **冲突**：与 AGENTS.md 不一致时取**更严格**者；两者结论相反且都很硬时，停下来问，禁止自行挑选。
-> **技术背景**：Vue 3 + `<script setup>` + TypeScript + Pinia + Ant Design Vue + less + Cesium / OpenLayers。
+> **技术背景**：Vue 3 + `<script setup>` + TypeScript + Pinia + Ant Design Vue + Less。涉及 Cesium 或 OpenLayers 时，执行第 9 节。
 
 ---
 
@@ -22,7 +22,7 @@ frontend/src/
 ├── views/         页面组件（按路由 / 业务场景拆分）
 ├── store/         Pinia 状态（非必要不用）
 ├── api/           业务接口函数（按模块拆分，不含拦截器）
-├── http/          axios 入口：默认配置与请求 / 响应拦截器（AGENTS.md #16）
+├── http/          axios 入口：默认配置与请求 / 响应拦截器
 ├── types/         全局类型定义（Res<T> 等，index.ts 统一出口）
 ├── styles/        全局样式（唯一允许定义全局样式的位置）
 └── utils/         纯工具函数（无响应式）
@@ -63,7 +63,7 @@ frontend/src/
 - **只有复杂组件间共享的变量才进 store**：典型是全局单例对象，如 OpenLayers 的 `map`、Cesium 的 `viewer`——需要被多个页面 / 组件同时访问和操作时才放进 store。
 - **判断基准**：状态只在单个页面 / 组件树内用 → 组件内或 composables；跨路由、跨模块长期共享 → store。拿不准时先放 composables，确认确实需要共享再上移。
 - **单例要求**：进入 store 的共享实例必须保持单例，避免多处 `new Map()` / `new Viewer()` 导致地图、视图状态混乱（另见《9. 地图与三维场景》）。
-- **禁止在组件中直接修改 store 状态**（AGENTS.md #15）：必须经由 store 暴露的 action 变更。
+- **禁止在组件中直接修改 store 状态**：必须经由 store 暴露的 action 变更。
 - **复用与拆分优先 composables**：可复用的响应式逻辑（状态 + 方法）必须抽到 `src/composables/` 下的 `useXxx.ts`，禁止复制粘贴；**组件过长时优先用 composables 拆分**，而不是拆成多个只有几行的子组件——把状态与逻辑搬进 composables，让模板与 `<script setup>` 保持精简。
 - **composables 约定**：命名统一 `useXxx`，必须有文件头注释说明用途与返回值。
 - **节制使用 `watch` / `computed`**：二者会掩盖数据流、降低可读性，非必要不引入。
@@ -97,14 +97,14 @@ frontend/src/
 - **类型集中放 `src/types/`，禁止写在组件里**：按领域分文件（`api.ts` 放 `Res<T>` 等通用类型，`db.ts` / `user.ts` 放对应领域类型），由 `src/types/index.ts` 统一 re-export 作为唯一出口；组件内禁止就地手写接口返回类型或 `ref<{ ... }>` 内联结构类型。
 - **引用方式**：业务代码一律 `import type { Res } from '@/types'`。
 - **类型文件只放类型**：必须用 `import type` / `export type`，不得包含运行时代码，避免把无关模块拖进依赖图。
-- `T = any` 是本项目对 AGENTS.md #8「禁止 `any`」的**唯一豁免**：它只是缺省泛型参数，业务代码实际取用时必须显式传入具体类型。
-- TypeScript 严格模式与 `any` 的通用要求见 AGENTS.md #7 / #8；复杂数据结构用 `interface` / `type` 定义在 `types/` 中，并为函数参数与返回值补类型。
+- `T = any` 是本技能对根目录 `AGENTS.md` 中 `any` 约束的例外：它只是缺省泛型参数，业务代码实际取用时必须显式传入具体类型。
+- TypeScript 严格模式与 `any` 的通用要求见根目录 `AGENTS.md` 的「安全与质量」；复杂数据结构用 `interface` / `type` 定义在 `types/` 中，并为函数参数与返回值补类型。
 
 ---
 
 ## 6. 请求与错误处理
 
-- **直接用 axios 默认实例**（AGENTS.md #16）：业务代码直接调用 `axios.get` / `axios.post` / `axios.put` / `axios.delete`。
+- **直接用 axios 默认实例**：业务代码直接调用 `axios.get` / `axios.post` / `axios.put` / `axios.delete`。
 - **统一注册点**：Token 注入、错误提示、loading 等只在 `src/http/index.ts` 注册一次——`axios.interceptors.request / response.use()` 与 `axios.defaults.*`（在 `main.ts` 里引入一次即可全局生效）。
 - **禁止**再包一层自研 `request` / `get` / `post` 封装，也禁止到处 `axios.create()` 造多实例。
 - **异步必须 `try/catch`**：所有可能失败的异步操作（`onMounted`、用户点击触发的请求等）都要捕获；错误信息要有意义，禁止静默失败。
@@ -125,7 +125,6 @@ frontend/src/
 
 - **复杂组件**（超过 150 行）顶部写一段注释说明：用途、主要 Props、关键事件。
 - **composables 文件**必须有文件头注释说明返回值（另见《4. 状态与复用》）。
-- 公共函数 / 类必须有 JSDoc 注释；复杂业务逻辑加行内注释说明思路；特殊处理必须注释「为什么这么做」（AGENTS.md #23）。
 - **代码自包含：禁止为抽象而抽象**
   - 单处使用的逻辑**就近**写在使用处（页面 / 组件 / composable 内），保证打开一个文件就能看懂一件事；禁止为了"看起来解耦"把一次性的取数、转换、判断拆到多个小文件，导致读实现要跨文件跳转。
   - 允许且仅允许两种拆分理由：**真复用**（同一逻辑 ≥ 2 处使用）、**真超长**（触及《3. 代码组织与语法》的行数上限）。其余情况先就地写，等第二处出现再抽；确需拆分时优先 composables，而不是碎片化子组件。
@@ -138,21 +137,3 @@ frontend/src/
 - **从 store 取，不在组件里造**：需要共享实例的组件必须从 store 取用（如 `store.viewer`），不要在组件内自行创建第二个实例，否则会出现瓦片 / 相机 / 内存混乱。
 - **必须销毁**：组件卸载时在 `onUnmounted` 中销毁实例与监听——`viewer.destroy()`、`map.setTarget(undefined)`，同时清理事件监听与定时器。
 - **不要深度响应式包裹实例**：实例本身用 `shallowRef` / `markRaw` 持有或 `toRaw()` 传参，避免深度代理带来的性能与循环引用问题；图层 / 实体等业务数据放组件状态即可。
-
----
-
-## 附：与 AGENTS.md 的对应关系
-
-| 本技能小节 | 对应 AGENTS.md 硬约束 |
-| ---------- | --------------------- |
-| 1. 项目结构与目录职责 | #13（技能强制前置）、#16（`http/` 入口） |
-| 2. 新建文件与模板 | #13、#12（kebab-case 命名） |
-| 3. 代码组织与语法 | #10（重复率）、#11（函数长度）、#12（命名） |
-| 4. 状态与复用 | #14（非必要不用 store）、#15（禁止直接改 store） |
-| 5. 类型与接口 | #7（严格模式）、#8（禁止 any）、#18（统一响应体） |
-| 6. 请求与错误处理 | #9（错误处理）、#16（axios 直用） |
-| 7. 样式 | —（技能独有） |
-| 8. 注释与可读性 | #23（注释规范） |
-| 9. 地图与三维场景 | #14（单例实例入 store） |
-
-> 新增前端细则一律写进本技能，并在 AGENTS.md #13 的覆盖清单里登记；跨端 / 后端 / 通用规则写 AGENTS.md 硬约束。

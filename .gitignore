@@ -2,6 +2,7 @@
 .dsh/.cache
 .dsh/*.log
 .agents/
+/cordis.patch.yml
 
 # Node
 node_modules

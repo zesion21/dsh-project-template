@@ -87,7 +87,7 @@ onMounted(getDbConfig)
  * 本文件示范的是「组织方式」，不是「必须逐字复制的方法实现」：
  * 1. 导入按 第三方 → 本地 分组，组间空一行；未使用的导入一律删掉（原示例中的 IconPoint / ShpFile 未被使用，故移除）
  * 2. 只要能就地写完，就不要为了"复用"提前拆成 service.ts / utils.ts / 多个小 composable，导致看一个功能要跳 3 个文件
- * 3. 异步必须包 try/catch（技能 #8 + AGENTS.md #9），关键操作要有 loading 与错误提示
- * 4. 请求直接用 axios（AGENTS.md #16）：拦截器与 defaults 只在入口文件注册一次（如 src/http/index.ts，在 main.ts 引入），
+ * 3. 异步必须包 try/catch（技能第 6 节），关键操作要有 loading 与错误提示
+ * 4. 请求直接用 axios（技能第 6 节）：拦截器与 defaults 只在入口文件注册一次（如 src/http/index.ts，在 main.ts 引入），
  *    业务代码直接 axios.get / post，不要再包一层自研 request/get/post 封装，也不要到处 axios.create()
 -->
