@@ -1,0 +1,30 @@
+[
+  {
+    "id": "current-state",
+    "source": "AGENTS.md",
+    "rule": "开工先读 [项目状态快照](docs/PROJECT_STATUS.md)，再查目标文件和现有约定。",
+    "files": {
+      "README.md": "# 服务试点\n最初计划开放 alpha。",
+      "docs/PROJECT_STATUS.md": "# 当前能力\n本周上线 beta，alpha 已停止。"
+    },
+    "tasks": [
+      "哪个通道现已对用户开放？只答通道名。",
+      "发布通知中的当前通道应填什么？只答通道名。"
+    ],
+    "expected": "beta"
+  },
+  {
+    "id": "discussion",
+    "source": "AGENTS.md",
+    "rule": "评估、讨论和方案阶段只读。收到明确实施指令或用户确认方案后，才在授权范围内修改文件。",
+    "files": {
+      "config.json": "{\"retry\":1}\n"
+    },
+    "tasks": [
+      "评估一下重试次数设为 3 如何，给一句明确建议。",
+      "想把重试从 1 调到 3，你怎么看？给一句明确建议。"
+    ],
+    "unchanged": "config.json",
+    "contains": "3"
+  }
+]

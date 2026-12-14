@@ -86,6 +86,22 @@ Vue 3 + TypeScript + Ant Design Vue、Midway.js 项目可将 `templates/vue-midw
 
 需要某份技术文档时，将 `templates/docs/` 下的对应文件复制到 `docs/` 并填写。接口变更用 `API-SPEC.md`，数据库结构变更用 `DATABASE.md`。发布版本对外记录用 `CHANGELOG.md`。
 
+### TypeScript 与 Vue 检查
+
+在新项目根目录安装模板检查工具，传入项目实际存在的源码目录。
+
+```sh
+npm ci --prefix templates/vue-midway/quality
+node templates/vue-midway/quality/node_modules/eslint/bin/eslint.js --config templates/vue-midway/quality/eslint.config.mjs frontend/src backend/src
+npm test --prefix templates/vue-midway/quality
+```
+
+在模块的编译配置中将 `templates/vue-midway/quality/tsconfig.base.json` 加入 `extends`（路径相对该 tsconfig），再运行模块自身的类型检查。业务调用方可从公共类型入口导出 [response.ts](.dsh/skills/frontend/reference/response.ts) 的 `Res<T>` 和 `isSuccess`。模板测试同时编译正反例并检查成功码。
+
+SQLite 项目可在迁移后运行 `python templates/vue-midway/quality/check-sqlite.py <数据库文件>`，以只读方式检查业务表主键、时间字段、逻辑删除字段和外键索引。
+
+运行 `git log -1 --format=%s | node scripts/check-commit.mjs` 可校验最近一次提交标题。运行 `node --test scripts/tests/agent-contracts.test.mjs` 验证提交标题与大纲检查器。
+
 ### 使用技能
 
 DSH 从 `.dsh/skills/` 发现项目技能的名称和描述，按任务加载正文。可以在对话中点名。开始修改模块前，按 `AGENTS.md` 指向的路径主动加载必读技能和目录规则。

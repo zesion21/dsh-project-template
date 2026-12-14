@@ -14,7 +14,7 @@
  * 用法：
  *   node outline-check.mjs <大纲.md> [更多文件...] [--json] [--strict-title]
  *
- * --strict-title：没有 #### 三级标题直接判失败（默认只在二级标题数 >= 5 时告警）
+ * --strict-title：保留旧调用参数。缺少 #### 的大纲默认判失败
  *
  * 退出码：0 = 通过；1 = 有错误；2 = 用法错误。
  */
@@ -54,20 +54,19 @@ const VAGUE_PATTERNS = [
 function parseArgs(argv) {
   const files = []
   let json = false
-  let strictTitle = false
   for (const arg of argv) {
     if (arg === '--json') json = true
-    else if (arg === '--strict-title') strictTitle = true
+    else if (arg === '--strict-title') continue
     else if (arg.startsWith('--')) throw new UsageError(`未知参数：${arg}`)
     else files.push(arg)
   }
   if (files.length === 0) throw new UsageError('缺少大纲文件')
-  return { files, json, strictTitle }
+  return { files, json }
 }
 
 class UsageError extends Error {}
 
-function checkOutline(path, strictTitle) {
+function checkOutline(path) {
   const raw = readFileSync(path, 'utf8')
   const lines = raw.split(/\r?\n/)
   const findings = []
@@ -95,7 +94,7 @@ function checkOutline(path, strictTitle) {
   }
   if (level3.length === 0) {
     findings.push({
-      severity: strictTitle ? 'error' : (l2.length >= 5 ? 'error' : 'warn'),
+      severity: 'error',
       line: 0,
       detail: '没有三级标题（####）：大纲必须列到三级，只列到二级不算完成'
     })
@@ -207,8 +206,8 @@ function formatHuman(report) {
 }
 
 function main() {
-  const { files, json, strictTitle } = parseArgs(process.argv.slice(2))
-  const reports = files.map(path => checkOutline(path, strictTitle))
+  const { files, json } = parseArgs(process.argv.slice(2))
+  const reports = files.map(path => checkOutline(path))
 
   if (json) {
     process.stdout.write(`${JSON.stringify({ reports }, null, 2)}\n`)

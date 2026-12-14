@@ -640,5 +640,3 @@ description: 专业PPT设计与制作skill，基于设计最佳实践创建精�
 4. 使用本 skill 的设计原则
 5. 调用 seedream-imagegen 生成图片
 6. 检查和优化
-
-记住：**PPT的本质是信息传达，设计是为内容服务的。**

@@ -48,7 +48,7 @@ frontend/src/
 - **页面拆分**：不同路由 / 功能必须拆到独立 `.vue` 文件，严禁所有代码写在一个文件里；一个页面文件只负责一个主要业务场景。
 - **组件提取**：出现下列情况必须拆成独立组件——同一段模板 / 逻辑在 2 处以上使用、单文件超过 300 行（不含样式）、包含独立业务逻辑（表单、弹窗、列表项等）。
 - **文件行数**：Vue 文件（模板 + 脚本）建议 ≤ 400 行，**1000 行是底线**，超过必须拆分；样式超过 200 行拆到独立 `.scss` / `.css`。
-- **强制 ES6+**：`const` / `let`、箭头函数、解构、模板字符串、`async/await`、可选链 `?.`、空值合并 `??`、模块化 `import/export`；禁止 `var`；使用 `===` / `!==`，避免 `==` / `!=`。
+- **强制 ES6+**：`const` / `let`、箭头函数、解构、模板字符串、`async/await`、可选链 `?.`、空值合并 `??`、模块化 `import/export`。
 - **ES5 退化必须汇报**：仅当目标环境或依赖确实不兼容时才可使用 ES5 写法（`function` + `var`、`arguments`、`const that = this`、回调式异步等），且必须在交付说明中写明**退化位置 + 具体原因 + 影响范围**；未汇报即使用 ES5 语法视为违规。
 - **Composition API**：统一 `<script setup>`；超过 20 行的响应式逻辑（状态、方法、生命周期）抽到 `composables/` 下的独立 `.ts`；纯工具函数放 `utils/`。
 - **导入规范**：按 第三方库 → 本地模块 分组，组间空一行（Node 侧脚本如需内置模块，内置模块放最前）；避免通配符导入 `import *`；使用明确路径；未使用的导入一律删除。
@@ -76,37 +76,20 @@ frontend/src/
 
 ## 5. 类型与接口
 
-- **统一响应体 `Res<T>`（强制）**：后端所有接口统一返回下述结构，前端一律用它标注类型，禁止各处自定义响应类型：
-
-  ```ts
-  /*
-   * @Author: Zesion Lee
-   * @Date: 2025-07-10 14:44:14
-   * @Description: 后端统一响应体
-   */
-
-  export interface Res<T = any> {
-    code: number
-    data: T
-    msg: string
-  }
-  ```
-
-- **成功判定**：`code === 200` 为成功，**其余 code 一律视为失败**（401 未登录、403 无权限、500 服务器错误、业务错误码等）；只按 `code === 200` 判断，禁止拿 `msg` 文案判断成功与否。
+- 前后端共享类型和业务成功判定见[response.ts](reference/response.ts)。
 - **泛型标注**：`data` 必须用泛型标出具体业务类型（如 `Res<PgConfig>`、`Res<PgConfig[]>`），禁止 `res.data.data` 裸取后当 `any` 用。
 - **类型集中放 `src/types/`，禁止写在组件里**：按领域分文件（`api.ts` 放 `Res<T>` 等通用类型，`db.ts` / `user.ts` 放对应领域类型），由 `src/types/index.ts` 统一 re-export 作为唯一出口；组件内禁止就地手写接口返回类型或 `ref<{ ... }>` 内联结构类型。
 - **引用方式**：业务代码一律 `import type { Res } from '@/types'`。
 - **类型文件只放类型**：必须用 `import type` / `export type`，不得包含运行时代码，避免把无关模块拖进依赖图。
-- `T = any` 是本技能对根目录 `AGENTS.md` 中 `any` 约束的例外：它只是缺省泛型参数，业务代码实际取用时必须显式传入具体类型。
-- TypeScript 严格模式与 `any` 的通用要求见根目录 `AGENTS.md` 的「安全与质量」；复杂数据结构用 `interface` / `type` 定义在 `types/` 中，并为函数参数与返回值补类型。
+- 复杂数据结构用 `interface` / `type` 定义在 `types/` 中，并为函数参数与返回值补类型。
 
 ---
 
 ## 6. 请求与错误处理
 
 - **直接用 axios 默认实例**：业务代码直接调用 `axios.get` / `axios.post` / `axios.put` / `axios.delete`。
-- **统一注册点**：Token 注入、错误提示、loading 等只在 `src/http/index.ts` 注册一次——`axios.interceptors.request / response.use()` 与 `axios.defaults.*`（在 `main.ts` 里引入一次即可全局生效）。
-- **禁止**再包一层自研 `request` / `get` / `post` 封装，也禁止到处 `axios.create()` 造多实例。
+- **统一注册点**：Token 注入、错误提示和 loading 在请求入口集中处理；`axios.defaults.*` 在该入口设置，由 `main.ts` 引入一次。
+- 禁止再包一层自研 `request` / `get` / `post` 封装。
 - **异步必须 `try/catch`**：所有可能失败的异步操作（`onMounted`、用户点击触发的请求等）都要捕获；错误信息要有意义，禁止静默失败。
 - **关键操作要有 loading 与错误提示**：用户触发的请求需给出加载状态，失败时用 `message` 明确告知。
 - 请求参数若来自响应式对象，传参前用 `toRaw()` 取出原始对象，避免把响应式代理塞进请求体。

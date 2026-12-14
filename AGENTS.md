@@ -27,11 +27,11 @@
 ## 安全与质量
 
 - 密钥、密码和 Token 由环境变量注入。日志须脱敏。后端校验所有用户输入，对非公开接口验证身份和权限。数据库查询使用 ORM 或参数化查询。渲染用户输入时转义。
-- TypeScript 启用 `strict: true`。特殊情况必须使用 `any` 时，加注释说明。异步失败须有捕获或统一处理入口。
-- 同一逻辑重复超过两处时提取复用，函数超过 80 行时拆分。文件和目录用 kebab-case，类型或类用 PascalCase，函数和变量用 camelCase，常量用 UPPER_SNAKE_CASE，框架约定的文件及命名例外见对应技能。
+- TypeScript 模块接入 [类型与 lint 检查](README.md#typescript-与-vue-检查)。异步失败须有捕获或统一处理入口。
+- 同一逻辑重复超过两处时提取复用。其他语言的函数超过 80 行时拆分。文件和目录用 kebab-case，类型或类用 PascalCase，函数和变量用 camelCase，常量用 UPPER_SNAKE_CASE，框架约定的文件及命名例外见对应技能。
 - 公共 TypeScript/JavaScript 函数和类写 JSDoc，其他语言按项目约定写注释。复杂逻辑说明思路，特殊处理说明原因。
 - 核心逻辑有单元测试，API 集成测试覆盖正常、异常和边界。运行与变更有关的验证命令，并说明未验证项。
-- 技术文档使用 Markdown。接口和表结构变更分别维护 `docs/API-SPEC.md` 与 `docs/DATABASE.md`，需要时从 [文档骨架](templates/docs/)创建。Git 提交使用 `<type>(<scope>): <subject>`，scope 可省略。
+- 技术文档使用 Markdown。接口和表结构变更分别维护 `docs/API-SPEC.md` 与 `docs/DATABASE.md`，需要时从 [文档骨架](templates/docs/)创建。提交标题校验见 `scripts/check-commit.mjs`。
 
 ## 状态记录
 
